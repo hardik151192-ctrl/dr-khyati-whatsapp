@@ -68,6 +68,8 @@ const VIEWS: Record<string, (p: Payload) => EventView> = {
   }),
   BOT_PAUSED: () => ({ title: "Bot paused", tone: "warning" }),
   BOT_RESUMED: () => ({ title: "Bot resumed", tone: "success" }),
+  PATIENT_OPTED_OUT: () => ({ title: "Replied STOP: bot messages off", tone: "warning" }),
+  PATIENT_OPTED_IN: () => ({ title: "Replied START: bot messages on", tone: "default" }),
   SETTINGS_UPDATED: () => ({ title: "Clinic settings updated", tone: "default" }),
   BOOKING_FEES_UPDATED: (p) => {
     const before = (p?.before ?? {}) as Record<string, unknown>;

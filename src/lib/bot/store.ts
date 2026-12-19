@@ -67,7 +67,7 @@ export async function getPatient(id: string): Promise<Patient> {
 
 export async function updatePatient(
   id: string,
-  fields: Partial<Pick<Patient, "full_name" | "age" | "gender" | "lead_status">>,
+  fields: Partial<Pick<Patient, "full_name" | "age" | "gender" | "lead_status" | "bot_muted">>,
 ): Promise<void> {
   const { error } = await db().from("patients").update(fields).eq("id", id);
   check(error, "update patient");

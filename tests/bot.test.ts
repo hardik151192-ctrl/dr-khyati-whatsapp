@@ -145,6 +145,31 @@ test("a muted number gets no reply", async () => {
   expect(await say("Hi")).toEqual([]);
 });
 
+test("STOP mutes the bot (even while paused), START turns it back on", async () => {
+  await say("Hi");
+  await tap("BTN_BOOK");
+  let sent = await say("STOP");
+  expect(sent).toHaveLength(1);
+  expect(sent[0].text).toMatch(/won't get any more messages/);
+  const patient = [...state.patients.values()].find((p) => p.phone === PHONE)!;
+  expect(patient.bot_muted).toBe(true);
+  expect(step()).toBeUndefined();
+
+  expect(await say("Hi")).toEqual([]);
+  expect(await say("stop")).toEqual([]); // no second confirmation
+
+  state.settings.bot_active = false;
+  sent = await say("Start");
+  expect(patient.bot_muted).toBe(false);
+  expect(sent.map((s) => s.text)[0]).toMatch(/Welcome back/);
+  expect(sent.at(-1)!.text).toMatch(/temporarily paused/);
+
+  state.settings.bot_active = true;
+  sent = await say("START");
+  expect(sent[0].buttons).toEqual(["BTN_BOOK", "BTN_VIEW", "BTN_RESCHEDULE"]);
+  expect(events()).toEqual(expect.arrayContaining(["PATIENT_OPTED_OUT", "PATIENT_OPTED_IN"]));
+});
+
 // --- Path B: new case -------------------------------------------------------
 
 test("new case: intake with validation, report, date then time, review card", async () => {

@@ -12,6 +12,9 @@ import type { Context } from "./types";
 
 const GREETING = /^(hi+|hello+|hey|menu|start|namaste|book appointment)[\s!.🙏]*$/iu;
 const RESCHEDULE = /^reschedule[\s!.]*$/i;
+/** Opt-out and opt-in words. They work even while the bot is paused. */
+const STOP = /^(stop|unsubscribe|stop all)[\s!.]*$/i;
+const START = /^(start|unstop|subscribe)[\s!.]*$/i;
 /**
  * Taps on template quick-reply buttons arrive with the payload set when the
  * template was sent, or the button's own text if none was. Map the text too.
@@ -43,14 +46,33 @@ export async function handleMessage(msg: IncomingMessage, now = new Date()): Pro
     // Business rule 4: every number becomes a lead, even while the bot is paused.
     ({ patientId } = await store.captureLead(msg.from, msg.profileName));
 
+    let patient = await store.getPatient(patientId);
+    const typed = msg.type === "text" ? (msg.text?.trim() ?? "") : "";
+
+    // Reply STOP: no more bot messages or nudges (bot_muted). Only the
+    // confirmation and pre-call reminder of a paid appointment still go out.
+    if (STOP.test(typed)) {
+      if (!patient.bot_muted) {
+        await store.updatePatient(patientId, { bot_muted: true });
+        await store.clearSession(msg.from);
+        await store.logEvent("PATIENT_OPTED_OUT", {}, { patientId });
+        await sendText(msg.from, MSG.optedOut);
+      }
+      return;
+    }
+    if (patient.bot_muted) {
+      if (!START.test(typed)) return;
+      await store.updatePatient(patientId, { bot_muted: false });
+      await store.logEvent("PATIENT_OPTED_IN", {}, { patientId });
+      patient = { ...patient, bot_muted: false };
+      await sendText(msg.from, MSG.optedIn);
+    }
+
     const settings = await store.getBotSettings();
     if (!settings.bot_active) {
       await sendText(msg.from, MSG.paused(settings));
       return;
     }
-
-    const patient = await store.getPatient(patientId);
-    if (patient.bot_muted) return;
 
     const session = await store.getSession(msg.from, now);
     step = session?.step ?? null;

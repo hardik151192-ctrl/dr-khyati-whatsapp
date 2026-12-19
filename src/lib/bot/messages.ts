@@ -19,6 +19,11 @@ export const MSG = {
     "Namaste! 🙏 Welcome to Dr. Khyati Patel's online clinic.\n\n" +
     "Consultations happen on a *WhatsApp Video Call* from Dr. Khyati. How can we help you today?",
 
+  optedOut:
+    "You won't get any more messages from our booking assistant. " +
+    "If you have a paid appointment, you will still get its confirmation and a reminder before the call.\n\n" +
+    "Reply *START* any time to use the booking assistant again.",
+  optedIn: "Welcome back! The booking assistant is on again.",
   error: "Sorry, something went wrong on our side. Please try again in a minute, or send *Hi* to start over.",
 
   unsupported: "Sorry, I can only read typed messages, button taps, and photo or PDF reports.",
